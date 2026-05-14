@@ -1,0 +1,627 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Tarea — HTML5 desde Cero</title>
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;700;800&family=Outfit:wght@300;400;500&family=Playfair+Display:ital,wght@0,700;1,400&family=Fira+Code:wght@400;500&display=swap" rel="stylesheet"/>
+  <style>
+    :root {
+      --black:   #080808;
+      --surface: #111010;
+      --card:    #161414;
+      --border:  #2a2318;
+      --gold:    #c9a85c;
+      --gold-lt: #ddbf7a;
+      --gold-mid:#b8943e;
+      --gold-dim:rgba(201,168,92,.12);
+      --muted:   #7a6a50;
+      --text:    #d4c4a0;
+      --orange:  #e34c26;
+      --blue:    #264de4;
+      --r: 12px;
+    }
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    @keyframes fadeUp   { from{opacity:0;transform:translateY(24px)} to{opacity:1;transform:translateY(0)} }
+    @keyframes fadeIn   { from{opacity:0} to{opacity:1} }
+    @keyframes typing   { from{width:0} to{width:100%} }
+    @keyframes blink    { 0%,100%{border-color:transparent} 50%{border-color:var(--gold)} }
+
+    body { background:var(--black); color:var(--text); font-family:'Outfit',sans-serif; font-weight:300; overflow-x:hidden; }
+    body::before { content:''; position:fixed; inset:0; z-index:0; pointer-events:none;
+      background-image: linear-gradient(rgba(201,168,92,.04) 1px, transparent 1px),
+                        linear-gradient(90deg, rgba(201,168,92,.04) 1px, transparent 1px);
+      background-size: 52px 52px; }
+
+    /* ── NAV ── */
+    .nav-back { position:fixed; top:0; left:0; right:0; z-index:200;
+      display:flex; align-items:center; justify-content:space-between;
+      padding:14px 40px; background:rgba(8,8,8,.85); backdrop-filter:blur(14px);
+      border-bottom:1px solid var(--border); animation:fadeIn .5s ease both; }
+    .btn-back { display:inline-flex; align-items:center; gap:8px; color:var(--gold);
+      font-family:'Outfit',sans-serif; font-size:.8rem; font-weight:500; letter-spacing:.1em;
+      text-transform:uppercase; text-decoration:none; border:1px solid rgba(201,168,92,.2);
+      background:rgba(201,168,92,.05); padding:7px 16px; border-radius:100px; transition:all .2s; }
+    .btn-back:hover { background:rgba(201,168,92,.12); border-color:var(--gold); transform:translateX(-3px); }
+    .btn-back svg { width:14px; height:14px; fill:none; stroke:var(--gold); stroke-width:2; stroke-linecap:round; stroke-linejoin:round; }
+    .nav-tag  { font-family:'Syne',sans-serif; font-size:.72rem; font-weight:700; letter-spacing:.18em; text-transform:uppercase; color:var(--muted); }
+    .nav-num  { font-size:.72rem; letter-spacing:.12em; text-transform:uppercase; color:var(--gold); border:1px solid var(--gold-dim); padding:4px 12px; border-radius:100px; }
+
+    /* ── HERO ── */
+    .hero { position:relative; z-index:1; min-height:100vh; display:grid;
+      grid-template-columns:1fr 1fr; padding-top:64px; overflow:hidden; }
+    .hero-left { display:flex; flex-direction:column; justify-content:center;
+      padding:80px 60px 80px 48px; position:relative; z-index:2; animation:fadeUp .8s .1s ease both; }
+    .hero-eyebrow { display:flex; align-items:center; gap:12px; margin-bottom:32px; }
+    .eyebrow-line { width:32px; height:1px; background:var(--gold); }
+    .eyebrow-text { font-size:.7rem; letter-spacing:.22em; text-transform:uppercase; color:var(--gold); }
+    .hero-label { font-family:'Outfit',sans-serif; font-size:.75rem; font-weight:500;
+      letter-spacing:.2em; text-transform:uppercase; color:var(--muted); margin-bottom:16px; }
+    .hero-title { font-family:'Playfair Display',serif; font-size:clamp(2.2rem,5vw,3.8rem);
+      font-weight:700; color:var(--gold-lt); line-height:1.1; margin-bottom:8px; }
+    .hero-title em { font-style:italic; color:var(--gold-mid); }
+    .hero-name { font-family:'Syne',sans-serif; font-size:clamp(1rem,2vw,1.3rem);
+      font-weight:800; letter-spacing:.04em; color:var(--gold); margin-bottom:32px; }
+    .hero-divider { display:flex; align-items:center; gap:12px; margin-bottom:28px; }
+    .hero-divider span { display:block; height:1px; flex:1; background:var(--border); }
+    .hero-divider i { font-style:normal; color:var(--gold); font-size:.9rem; }
+    .hero-intro { font-size:1rem; line-height:1.85; color:var(--muted); max-width:460px; margin-bottom:40px; }
+    .hero-intro strong { color:var(--gold-lt); font-weight:500; }
+    .hero-dato { display:flex; gap:32px; flex-wrap:wrap; }
+    .dato { display:flex; flex-direction:column; gap:3px; border-left:2px solid var(--gold-dim); padding-left:14px; }
+    .dato-val   { font-family:'Syne',sans-serif; font-size:1.1rem; font-weight:700; color:var(--gold); }
+    .dato-label { font-size:.7rem; letter-spacing:.12em; text-transform:uppercase; color:var(--muted); }
+
+    /* ── HERO DERECHO — ilustración HTML5 SVG ── */
+    .hero-right { position:relative; overflow:hidden; animation:fadeIn .9s .2s ease both; background:#090810; }
+    .hero-right::before { content:''; position:absolute; inset:0; z-index:1;
+      background:linear-gradient(105deg, var(--black) 0%, rgba(8,8,8,.5) 30%, transparent 60%); }
+    .hero-right::after { content:''; position:absolute; bottom:0; left:0; right:0; z-index:1;
+      height:220px; background:linear-gradient(to top, var(--black), transparent); }
+    .hero-svg { width:100%; height:100%; display:block; }
+    .hero-year { position:absolute; bottom:40px; right:32px; z-index:2;
+      font-family:'Syne',sans-serif; font-size:4rem; font-weight:800;
+      color:rgba(201,168,92,.1); line-height:1; user-select:none; }
+
+    /* ── CONTENIDO ── */
+    .content { position:relative; z-index:1; max-width:900px; margin:0 auto; padding:80px 24px 120px; }
+
+    .section-label { display:flex; align-items:center; gap:14px; margin-bottom:28px; }
+    .section-label span { font-size:.68rem; font-weight:500; letter-spacing:.22em; text-transform:uppercase; color:var(--gold); }
+    .section-label::after { content:''; flex:1; height:1px; background:var(--border); }
+
+    .prose { font-size:1.02rem; line-height:1.95; color:var(--muted); margin-bottom:32px; }
+    .prose strong { color:var(--gold-lt); font-weight:500; }
+
+    .quote-block { border-left:3px solid var(--gold); padding:20px 28px;
+      background:rgba(201,168,92,.04); border-radius:0 var(--r) var(--r) 0; margin:36px 0; }
+    .quote-block p { font-family:'Playfair Display',serif; font-size:1.12rem; font-style:italic;
+      color:var(--gold-lt); line-height:1.7; margin-bottom:10px; }
+    .quote-block cite { font-size:.75rem; letter-spacing:.12em; text-transform:uppercase; color:var(--muted); font-style:normal; }
+
+    /* ── BLOQUES DE CÓDIGO ── */
+    .code-block { background:#0d0c0b; border:1px solid var(--border); border-radius:var(--r);
+      overflow:hidden; margin:28px 0; }
+    .code-header { display:flex; align-items:center; justify-content:space-between;
+      padding:10px 18px; background:#161412; border-bottom:1px solid var(--border); }
+    .code-lang { font-size:.68rem; font-weight:500; letter-spacing:.14em; text-transform:uppercase;
+      color:var(--gold); font-family:'Syne',sans-serif; }
+    .code-dots { display:flex; gap:6px; }
+    .code-dots span { width:8px; height:8px; border-radius:50%; }
+    .dot-r { background:#ff6b6b; opacity:.7; }
+    .dot-y { background:#ffd93d; opacity:.7; }
+    .dot-g { background:#6bcb77; opacity:.7; }
+    .code-body { padding:20px 24px; overflow-x:auto; }
+    .code-body pre { font-family:'Fira Code', monospace; font-size:.88rem; line-height:1.9;
+      color:#c4b5fd; white-space:pre; }
+    /* colores de sintaxis */
+    .t  { color:#7dd3fc; }   /* tag */
+    .a  { color:#86efac; }   /* atributo */
+    .v  { color:#fde68a; }   /* valor/string */
+    .c  { color:#c9a85c; }   /* comentario/dorado */
+    .p  { color:#f0abfc; }   /* propiedad CSS */
+    .n  { color:#fb923c; }   /* número */
+    .k  { color:#c4b5fd; }   /* keyword JS */
+    .fn { color:#7dd3fc; }   /* función */
+    .s  { color:#fde68a; }   /* string JS */
+    .cm { color:#4a4a4a; }   /* comentario opaco */
+
+    /* ── CARDS GRID ── */
+    .datos-grid { display:grid; grid-template-columns:repeat(auto-fill, minmax(210px,1fr)); gap:16px; margin:32px 0; }
+    .dato-card { background:var(--card); border:1px solid var(--border); border-radius:var(--r); padding:20px; transition:border-color .2s; }
+    .dato-card:hover { border-color:var(--gold-mid); }
+    .dato-card-icon  { font-size:1.4rem; margin-bottom:10px; }
+    .dato-card-title { font-family:'Syne',sans-serif; font-size:.78rem; font-weight:700;
+      letter-spacing:.1em; text-transform:uppercase; color:var(--gold); margin-bottom:6px; }
+    .dato-card-val   { font-size:.88rem; color:var(--text); line-height:1.6; }
+
+    /* ── TABLA ── */
+    .table-wrap { overflow-x:auto; margin:28px 0; }
+    table { width:100%; border-collapse:collapse; }
+    th { font-family:'Syne',sans-serif; font-size:.7rem; font-weight:700; letter-spacing:.14em;
+      text-transform:uppercase; color:var(--gold); padding:12px 16px;
+      border-bottom:1px solid var(--border); text-align:left; }
+    td { font-size:.88rem; color:var(--muted); padding:11px 16px;
+      border-bottom:1px solid rgba(42,35,24,.4); vertical-align:top; line-height:1.6; }
+    tr:hover td { background:rgba(201,168,92,.03); color:var(--text); }
+    .badge { display:inline-block; font-size:.62rem; font-weight:500; letter-spacing:.08em;
+      text-transform:uppercase; padding:2px 8px; border-radius:4px; border:1px solid; }
+    .b-html { color:#f97316; border-color:rgba(249,115,22,.3); background:rgba(249,115,22,.07); }
+    .b-css  { color:#3b82f6; border-color:rgba(59,130,246,.3); background:rgba(59,130,246,.07); }
+    .b-js   { color:#eab308; border-color:rgba(234,179,8,.3);  background:rgba(234,179,8,.07); }
+    .b-py   { color:#22c55e; border-color:rgba(34,197,94,.3);  background:rgba(34,197,94,.07); }
+    .b-sql  { color:#a78bfa; border-color:rgba(167,139,250,.3);background:rgba(167,139,250,.07); }
+
+    /* ── STEPS ── */
+    .steps { display:flex; flex-direction:column; gap:0; margin:28px 0; }
+    .step  { display:grid; grid-template-columns:44px 1fr; gap:0 20px; padding-bottom:28px; position:relative; }
+    .step:not(:last-child)::after { content:''; position:absolute; top:44px; left:21px;
+      width:1px; bottom:0; background:var(--border); }
+    .step-num { width:44px; height:44px; border-radius:50%; border:1px solid rgba(201,168,92,.3);
+      background:rgba(201,168,92,.08); display:flex; align-items:center; justify-content:center;
+      font-family:'Syne',sans-serif; font-size:.85rem; font-weight:700; color:var(--gold); flex-shrink:0; }
+    .step-body { padding-top:10px; }
+    .step-title { font-family:'Syne',sans-serif; font-size:.95rem; font-weight:700; color:var(--gold-lt); margin-bottom:6px; }
+    .step-desc  { font-size:.88rem; color:var(--muted); line-height:1.7; }
+    .step-desc strong { color:var(--text); font-weight:400; }
+
+    /* ── RESULTADO VISUAL ── */
+    .preview-box { background:#fff; border-radius:var(--r); padding:24px 28px; margin:20px 0;
+      border:1px solid rgba(255,255,255,.1); }
+    .preview-box h1 { font-size:1.6rem; color:#111; font-family:Georgia,serif; margin-bottom:8px; }
+    .preview-box p  { font-size:.95rem; color:#444; line-height:1.7; margin-bottom:12px; }
+    .preview-box a  { color:#1a56db; text-decoration:underline; font-size:.95rem; }
+    .preview-box button { background:#1a56db; color:#fff; border:none; padding:8px 18px;
+      border-radius:6px; font-size:.9rem; cursor:pointer; }
+    .preview-label { font-size:.68rem; letter-spacing:.16em; text-transform:uppercase;
+      color:var(--muted); margin-bottom:10px; display:block; }
+
+    /* ── TAGS Y FOOTER ── */
+    .tag-row { display:flex; flex-wrap:wrap; gap:8px; margin-top:48px; padding-top:32px; border-top:1px solid var(--border); }
+    .tag { font-size:.68rem; letter-spacing:.1em; text-transform:uppercase; padding:5px 12px;
+      border-radius:100px; border:1px solid var(--border); color:var(--muted); }
+    .back-btn-bottom { display:inline-flex; align-items:center; gap:9px; margin-top:48px;
+      padding:12px 28px; background:rgba(201,168,92,.07); border:1px solid rgba(201,168,92,.25);
+      border-radius:100px; color:var(--gold); font-family:'Outfit',sans-serif; font-size:.82rem;
+      font-weight:500; letter-spacing:.08em; text-decoration:none; transition:all .25s; }
+    .back-btn-bottom:hover { background:rgba(201,168,92,.14); border-color:var(--gold); transform:translateX(-4px); }
+    .back-btn-bottom svg { width:15px; height:15px; fill:none; stroke:var(--gold); stroke-width:2; stroke-linecap:round; stroke-linejoin:round; }
+
+    @media(max-width:768px) {
+      .hero { grid-template-columns:1fr; min-height:auto; }
+      .hero-right { height:300px; }
+      .hero-left { padding:32px 24px 48px; }
+      .nav-back { padding:12px 20px; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- NAV -->
+  <nav class="nav-back">
+    <a class="btn-back" href="index.html">
+      <svg viewBox="0 0 24 24"><polyline points="15 18 9 12 15 6"/></svg>
+      Volver al portafolio
+    </a>
+    <span class="nav-tag">Cultura Digital 2</span>
+    <span class="nav-num">TAREA 03</span>
+  </nav>
+
+  <!-- HERO -->
+  <section class="hero">
+    <div class="hero-left">
+      <div class="hero-eyebrow">
+        <span class="eyebrow-line"></span>
+        <span class="eyebrow-text">Desarrollo Web · Tarea 03</span>
+      </div>
+      <p class="hero-label">Aprende a construir desde cero</p>
+      <h1 class="hero-title">
+        HTML5<br>desde <em>Cero</em>
+      </h1>
+      <p class="hero-name">HTML · CSS · JavaScript · Python · SQL</p>
+      <div class="hero-divider"><span></span><i>◆</i><span></span></div>
+      <p class="hero-intro">
+        <strong>HTML5</strong> es la base de toda página web. En esta tarea aprenderás
+        su estructura, etiquetas esenciales y cómo se combina con <strong>CSS,
+        JavaScript y otros lenguajes</strong> para construir experiencias digitales completas.
+      </p>
+      <div class="hero-dato">
+        <div class="dato"><span class="dato-val">1993</span><span class="dato-label">Primer HTML</span></div>
+        <div class="dato"><span class="dato-val">2014</span><span class="dato-label">HTML5 oficial</span></div>
+        <div class="dato"><span class="dato-val">5+</span><span class="dato-label">Lenguajes combinados</span></div>
+      </div>
+    </div>
+
+    <!-- ILUSTRACIÓN SVG — pantalla HTML5 profesional -->
+    <div class="hero-right">
+      <svg class="hero-svg" viewBox="0 0 700 600" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid slice">
+        <rect width="700" height="600" fill="#090810"/>
+        <!-- fondo gradiente -->
+        <defs>
+          <radialGradient id="bg" cx="55%" cy="35%" r="55%">
+            <stop offset="0%" stop-color="rgba(227,76,38,0.12)"/>
+            <stop offset="50%" stop-color="rgba(38,77,228,0.06)"/>
+            <stop offset="100%" stop-color="transparent"/>
+          </radialGradient>
+          <pattern id="grid" width="44" height="44" patternUnits="userSpaceOnUse">
+            <path d="M44 0L0 0 0 44" fill="none" stroke="rgba(201,168,92,0.05)" stroke-width="1"/>
+          </pattern>
+          <!-- glow dorado para HTML5 logo -->
+          <filter id="glow">
+            <feGaussianBlur stdDeviation="3" result="blur"/>
+            <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+          </filter>
+        </defs>
+        <rect width="700" height="600" fill="url(#bg)"/>
+        <rect width="700" height="600" fill="url(#grid)"/>
+
+        <!-- Logo HTML5 grande central-derecho -->
+        <g transform="translate(390,60)" filter="url(#glow)">
+          <!-- escudo HTML5 -->
+          <polygon points="55,0 110,20 100,120 55,140 10,120 0,20" fill="rgba(227,76,38,0.25)" stroke="rgba(227,76,38,0.6)" stroke-width="1.5"/>
+          <text x="55" y="75" font-family="'Syne',sans-serif" font-size="38" font-weight="800"
+            fill="rgba(227,76,38,0.85)" text-anchor="middle">5</text>
+          <text x="55" y="105" font-family="monospace" font-size="14" font-weight="bold"
+            fill="rgba(227,76,38,0.6)" text-anchor="middle">HTML</text>
+        </g>
+
+        <!-- Editor de código simulado -->
+        <rect x="80" y="60" width="300" height="320" rx="10" fill="#0d0c0b" stroke="#2a2318" stroke-width="1.5"/>
+        <!-- barra editor -->
+        <rect x="80" y="60" width="300" height="30" rx="10" fill="#161412"/>
+        <circle cx="100" cy="75" r="5" fill="#ff6b6b" opacity=".8"/>
+        <circle cx="116" cy="75" r="5" fill="#ffd93d" opacity=".8"/>
+        <circle cx="132" cy="75" r="5" fill="#6bcb77" opacity=".8"/>
+        <text x="230" y="79" font-family="monospace" font-size="9" fill="#4a4040" text-anchor="middle">index.html</text>
+
+        <!-- Líneas de código HTML -->
+        <text x="96" y="112" font-family="monospace" font-size="10.5" fill="#4a4040">&lt;!-- Mi primera página --&gt;</text>
+        <text x="96" y="131" font-family="monospace" font-size="10.5">
+          <tspan fill="#f97316">&lt;</tspan><tspan fill="#7dd3fc">html</tspan><tspan fill="#f97316"> lang</tspan><tspan fill="#86efac">="es"</tspan><tspan fill="#f97316">&gt;</tspan>
+        </text>
+        <text x="108" y="150" font-family="monospace" font-size="10.5">
+          <tspan fill="#f97316">&lt;</tspan><tspan fill="#7dd3fc">head</tspan><tspan fill="#f97316">&gt;</tspan>
+        </text>
+        <text x="120" y="169" font-family="monospace" font-size="10.5">
+          <tspan fill="#f97316">&lt;</tspan><tspan fill="#7dd3fc">title</tspan><tspan fill="#f97316">&gt;</tspan><tspan fill="#fde68a">Mi Web</tspan><tspan fill="#f97316">&lt;/</tspan><tspan fill="#7dd3fc">title</tspan><tspan fill="#f97316">&gt;</tspan>
+        </text>
+        <text x="108" y="188" font-family="monospace" font-size="10.5">
+          <tspan fill="#f97316">&lt;/</tspan><tspan fill="#7dd3fc">head</tspan><tspan fill="#f97316">&gt;</tspan>
+        </text>
+        <text x="108" y="207" font-family="monospace" font-size="10.5">
+          <tspan fill="#f97316">&lt;</tspan><tspan fill="#7dd3fc">body</tspan><tspan fill="#f97316">&gt;</tspan>
+        </text>
+        <text x="120" y="226" font-family="monospace" font-size="10.5">
+          <tspan fill="#f97316">&lt;</tspan><tspan fill="#7dd3fc">h1</tspan><tspan fill="#f97316">&gt;</tspan><tspan fill="#fde68a">¡Hola Mundo!</tspan><tspan fill="#f97316">&lt;/</tspan><tspan fill="#7dd3fc">h1</tspan><tspan fill="#f97316">&gt;</tspan>
+        </text>
+        <text x="120" y="245" font-family="monospace" font-size="10.5">
+          <tspan fill="#f97316">&lt;</tspan><tspan fill="#7dd3fc">p</tspan><tspan fill="#f97316">&gt;</tspan><tspan fill="#fde68a">Aprendiendo HTML5</tspan><tspan fill="#f97316">&lt;/</tspan><tspan fill="#7dd3fc">p</tspan><tspan fill="#f97316">&gt;</tspan>
+        </text>
+        <text x="120" y="264" font-family="monospace" font-size="10.5">
+          <tspan fill="#f97316">&lt;</tspan><tspan fill="#7dd3fc">button</tspan><tspan fill="#f97316">&gt;</tspan><tspan fill="#fde68a">Click aquí</tspan><tspan fill="#f97316">&lt;/</tspan><tspan fill="#7dd3fc">button</tspan><tspan fill="#f97316">&gt;</tspan>
+        </text>
+        <text x="108" y="283" font-family="monospace" font-size="10.5">
+          <tspan fill="#f97316">&lt;/</tspan><tspan fill="#7dd3fc">body</tspan><tspan fill="#f97316">&gt;</tspan>
+        </text>
+        <text x="96" y="302" font-family="monospace" font-size="10.5">
+          <tspan fill="#f97316">&lt;/</tspan><tspan fill="#7dd3fc">html</tspan><tspan fill="#f97316">&gt;</tspan>
+        </text>
+        <!-- cursor -->
+        <rect x="96" y="312" width="7" height="13" fill="#c9a85c" opacity=".7">
+          <animate attributeName="opacity" values=".7;0;.7" dur="1.1s" repeatCount="indefinite"/>
+        </rect>
+
+        <!-- Preview del resultado -->
+        <rect x="80" y="398" width="300" height="100" rx="8" fill="#f8f8f0" stroke="#ddd" stroke-width="1"/>
+        <text x="96" y="420" font-family="Georgia,serif" font-size="14" fill="#111" font-weight="bold">¡Hola Mundo!</text>
+        <text x="96" y="440" font-family="Arial,sans-serif" font-size="10" fill="#444">Aprendiendo HTML5</text>
+        <rect x="96" y="455" width="72" height="24" rx="4" fill="#1a56db"/>
+        <text x="132" y="471" font-family="Arial,sans-serif" font-size="10" fill="#fff" text-anchor="middle">Click aquí</text>
+        <text x="230" y="490" font-family="monospace" font-size="8" fill="#aaa" text-anchor="middle">← Vista en el navegador</text>
+
+        <!-- logos de lenguajes flotantes -->
+        <!-- CSS3 -->
+        <g transform="translate(510,220)">
+          <polygon points="30,0 60,10 55,70 30,80 5,70 0,10" fill="rgba(38,77,228,0.18)" stroke="rgba(38,77,228,0.5)" stroke-width="1.2"/>
+          <text x="30" y="40" font-family="'Syne',sans-serif" font-size="18" font-weight="800" fill="rgba(59,130,246,0.8)" text-anchor="middle">3</text>
+          <text x="30" y="58" font-family="monospace" font-size="8" fill="rgba(59,130,246,0.5)" text-anchor="middle">CSS</text>
+        </g>
+        <!-- JS -->
+        <g transform="translate(570,330)">
+          <rect width="60" height="60" rx="6" fill="rgba(234,179,8,0.15)" stroke="rgba(234,179,8,0.4)" stroke-width="1.2"/>
+          <text x="30" y="32" font-family="monospace" font-size="18" font-weight="bold" fill="rgba(234,179,8,0.8)" text-anchor="middle">JS</text>
+          <text x="30" y="50" font-family="monospace" font-size="8" fill="rgba(234,179,8,0.5)" text-anchor="middle">JavaScript</text>
+        </g>
+        <!-- Python -->
+        <g transform="translate(480,420)">
+          <ellipse cx="30" cy="16" rx="22" ry="14" fill="rgba(34,197,94,0.12)" stroke="rgba(34,197,94,0.35)" stroke-width="1"/>
+          <text x="30" y="21" font-family="monospace" font-size="11" fill="rgba(34,197,94,0.8)" text-anchor="middle">Python</text>
+        </g>
+
+        <!-- líneas decorativas conectoras -->
+        <line x1="380" y1="200" x2="510" y2="255" stroke="rgba(201,168,92,0.1)" stroke-width="1" stroke-dasharray="4,3"/>
+        <line x1="380" y1="250" x2="570" y2="360" stroke="rgba(201,168,92,0.08)" stroke-width="1" stroke-dasharray="4,3"/>
+
+        <!-- círculos decorativos de fondo -->
+        <circle cx="600" cy="80"  r="50" fill="none" stroke="rgba(227,76,38,0.06)"  stroke-width="1"/>
+        <circle cx="150" cy="520" r="60" fill="none" stroke="rgba(201,168,92,0.05)" stroke-width="1"/>
+        <circle cx="620" cy="520" r="40" fill="none" stroke="rgba(38,77,228,0.06)"  stroke-width="1"/>
+      </svg>
+      <div class="hero-year">HTML5</div>
+    </div>
+  </section>
+
+  <!-- CONTENIDO -->
+  <article class="content">
+
+    <!-- ¿QUÉ ES HTML5? -->
+    <div class="section-label"><span>¿Qué es HTML5?</span></div>
+    <p class="prose">
+      <strong>HTML5</strong> (HyperText Markup Language versión 5) es el lenguaje estándar para crear
+      páginas y aplicaciones web. Define la <strong>estructura y el contenido</strong> de una página:
+      títulos, párrafos, imágenes, formularios, botones y más. Solo con HTML ya puedes ver algo en
+      el navegador; con CSS le das estilo y con JavaScript le das comportamiento.
+    </p>
+
+    <div class="quote-block">
+      <p>"HTML es el esqueleto de la web. Sin él, no habría páginas, aplicaciones ni experiencias digitales."</p>
+      <cite>— Fundamento del desarrollo web</cite>
+    </div>
+
+    <!-- ESTRUCTURA BASE -->
+    <div class="section-label"><span>Paso 1 — Estructura base de HTML5</span></div>
+    <p class="prose">Todo documento HTML5 comienza con la misma estructura base. Abre un editor de texto (VS Code, Notepad++), crea un archivo llamado <strong>index.html</strong> y escribe lo siguiente:</p>
+
+    <div class="code-block">
+      <div class="code-header">
+        <div class="code-dots"><span class="dot-r"></span><span class="dot-y"></span><span class="dot-g"></span></div>
+        <span class="code-lang">HTML5 — Estructura Base</span>
+      </div>
+      <div class="code-body"><pre><span class="cm">&lt;!DOCTYPE html&gt;</span>
+<span class="t">&lt;html</span> <span class="a">lang</span>=<span class="v">"es"</span><span class="t">&gt;</span>
+<span class="t">&lt;head&gt;</span>
+  <span class="t">&lt;meta</span> <span class="a">charset</span>=<span class="v">"UTF-8"</span><span class="t">/&gt;</span>
+  <span class="t">&lt;meta</span> <span class="a">name</span>=<span class="v">"viewport"</span> <span class="a">content</span>=<span class="v">"width=device-width, initial-scale=1.0"</span><span class="t">/&gt;</span>
+  <span class="t">&lt;title&gt;</span><span class="v">Mi Primera Página</span><span class="t">&lt;/title&gt;</span>
+<span class="t">&lt;/head&gt;</span>
+<span class="t">&lt;body&gt;</span>
+
+  <span class="cm">&lt;!-- Aquí va todo el contenido visible --&gt;</span>
+  <span class="t">&lt;h1&gt;</span><span class="v">¡Hola Mundo!</span><span class="t">&lt;/h1&gt;</span>
+  <span class="t">&lt;p&gt;</span><span class="v">Esta es mi primera página web.</span><span class="t">&lt;/p&gt;</span>
+
+<span class="t">&lt;/body&gt;</span>
+<span class="t">&lt;/html&gt;</span></pre></div>
+    </div>
+
+    <!-- ETIQUETAS ESENCIALES -->
+    <div class="section-label"><span>Paso 2 — Etiquetas esenciales de HTML5</span></div>
+    <p class="prose">Las <strong>etiquetas</strong> son los bloques de construcción del HTML. Casi todas tienen apertura <code style="color:var(--gold);font-family:'Fira Code',monospace">&lt;etiqueta&gt;</code> y cierre <code style="color:var(--gold);font-family:'Fira Code',monospace">&lt;/etiqueta&gt;</code>. Aquí las más importantes:</p>
+
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Etiqueta</th><th>¿Para qué sirve?</th><th>Ejemplo</th></tr></thead>
+        <tbody>
+          <tr><td><code style="color:var(--gold-lt);">&lt;h1&gt; … &lt;h6&gt;</code></td><td>Títulos del más grande (h1) al más pequeño (h6)</td><td><code style="color:var(--muted);">&lt;h1&gt;Mi título&lt;/h1&gt;</code></td></tr>
+          <tr><td><code style="color:var(--gold-lt);">&lt;p&gt;</code></td><td>Párrafo de texto</td><td><code style="color:var(--muted);">&lt;p&gt;Texto aquí&lt;/p&gt;</code></td></tr>
+          <tr><td><code style="color:var(--gold-lt);">&lt;a&gt;</code></td><td>Enlace / hipervínculo</td><td><code style="color:var(--muted);">&lt;a href="url"&gt;Link&lt;/a&gt;</code></td></tr>
+          <tr><td><code style="color:var(--gold-lt);">&lt;img&gt;</code></td><td>Imagen (etiqueta sin cierre)</td><td><code style="color:var(--muted);">&lt;img src="foto.jpg" alt="foto"/&gt;</code></td></tr>
+          <tr><td><code style="color:var(--gold-lt);">&lt;div&gt;</code></td><td>Contenedor genérico (caja)</td><td><code style="color:var(--muted);">&lt;div class="caja"&gt;…&lt;/div&gt;</code></td></tr>
+          <tr><td><code style="color:var(--gold-lt);">&lt;ul&gt; &lt;li&gt;</code></td><td>Lista con viñetas</td><td><code style="color:var(--muted);">&lt;ul&gt;&lt;li&gt;Ítem&lt;/li&gt;&lt;/ul&gt;</code></td></tr>
+          <tr><td><code style="color:var(--gold-lt);">&lt;form&gt;</code></td><td>Formulario de datos</td><td><code style="color:var(--muted);">&lt;form action="/enviar"&gt;…&lt;/form&gt;</code></td></tr>
+          <tr><td><code style="color:var(--gold-lt);">&lt;input&gt;</code></td><td>Campo de texto, checkbox, etc.</td><td><code style="color:var(--muted);">&lt;input type="text" placeholder="Nombre"/&gt;</code></td></tr>
+          <tr><td><code style="color:var(--gold-lt);">&lt;button&gt;</code></td><td>Botón clickeable</td><td><code style="color:var(--muted);">&lt;button&gt;Enviar&lt;/button&gt;</code></td></tr>
+          <tr><td><code style="color:var(--gold-lt);">&lt;header&gt; &lt;footer&gt;</code></td><td>Secciones semánticas de HTML5</td><td><code style="color:var(--muted);">&lt;header&gt;…&lt;/header&gt;</code></td></tr>
+          <tr><td><code style="color:var(--gold-lt);">&lt;nav&gt;</code></td><td>Barra de navegación</td><td><code style="color:var(--muted);">&lt;nav&gt;…&lt;/nav&gt;</code></td></tr>
+          <tr><td><code style="color:var(--gold-lt);">&lt;section&gt; &lt;article&gt;</code></td><td>Bloques semánticos de contenido</td><td><code style="color:var(--muted);">&lt;section&gt;…&lt;/section&gt;</code></td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- CSS -->
+    <div class="section-label"><span>Paso 3 — Agregar estilos con CSS</span></div>
+    <p class="prose"><strong>CSS</strong> (Cascading Style Sheets) da color, tamaño, fuentes y diseño a tu HTML. Se puede escribir dentro de <code style="color:var(--gold);font-family:'Fira Code',monospace">&lt;style&gt;</code> en el &lt;head&gt; o en un archivo separado <code style="color:var(--gold);font-family:'Fira Code',monospace">estilo.css</code>.</p>
+
+    <div class="code-block">
+      <div class="code-header">
+        <div class="code-dots"><span class="dot-r"></span><span class="dot-y"></span><span class="dot-g"></span></div>
+        <span class="code-lang">CSS — Estilos básicos</span>
+      </div>
+      <div class="code-body"><pre><span class="cm">/* Estilo para el body */</span>
+<span class="t">body</span> {
+  <span class="p">background-color</span>: <span class="v">#f0f0f0</span>;
+  <span class="p">font-family</span>: <span class="v">Arial, sans-serif</span>;
+  <span class="p">color</span>: <span class="v">#333</span>;
+}
+
+<span class="cm">/* Estilo para el título h1 */</span>
+<span class="t">h1</span> {
+  <span class="p">color</span>: <span class="v">#e34c26</span>;   <span class="cm">/* naranja HTML */</span>
+  <span class="p">font-size</span>: <span class="n">2.5rem</span>;
+  <span class="p">text-align</span>: <span class="v">center</span>;
+}
+
+<span class="cm">/* Estilo para un botón */</span>
+<span class="t">button</span> {
+  <span class="p">background</span>: <span class="v">#264de4</span>;  <span class="cm">/* azul CSS */</span>
+  <span class="p">color</span>: <span class="v">white</span>;
+  <span class="p">padding</span>: <span class="n">10px 20px</span>;
+  <span class="p">border</span>: <span class="v">none</span>;
+  <span class="p">border-radius</span>: <span class="n">8px</span>;
+  <span class="p">cursor</span>: <span class="v">pointer</span>;
+}</pre></div>
+    </div>
+
+    <!-- JAVASCRIPT -->
+    <div class="section-label"><span>Paso 4 — Interactividad con JavaScript</span></div>
+    <p class="prose"><strong>JavaScript</strong> hace que tu página reaccione a los usuarios: mostrar mensajes, cambiar colores, validar formularios, cargar datos y mucho más. Se agrega con la etiqueta <code style="color:var(--gold);font-family:'Fira Code',monospace">&lt;script&gt;</code>.</p>
+
+    <div class="code-block">
+      <div class="code-header">
+        <div class="code-dots"><span class="dot-r"></span><span class="dot-y"></span><span class="dot-g"></span></div>
+        <span class="code-lang">JavaScript — Interactividad básica</span>
+      </div>
+      <div class="code-body"><pre><span class="cm">// Ejemplo en el HTML:</span>
+<span class="t">&lt;button</span> <span class="a">onclick</span>=<span class="v">"saludar()"</span><span class="t">&gt;</span>Haz click<span class="t">&lt;/button&gt;</span>
+<span class="t">&lt;p</span> <span class="a">id</span>=<span class="v">"mensaje"</span><span class="t">&gt;&lt;/p&gt;</span>
+
+<span class="t">&lt;script&gt;</span>
+  <span class="cm">// Función que se ejecuta al hacer click</span>
+  <span class="k">function</span> <span class="fn">saludar</span>() {
+    <span class="k">let</span> nombre = <span class="fn">prompt</span>(<span class="s">"¿Cómo te llamas?"</span>);
+    <span class="k">let</span> parrafo = document.<span class="fn">getElementById</span>(<span class="s">"mensaje"</span>);
+    parrafo.textContent = <span class="s">"¡Hola, "</span> + nombre + <span class="s">"! Bienvenido."</span>;
+    parrafo.style.color = <span class="s">"#e34c26"</span>;
+  }
+<span class="t">&lt;/script&gt;</span></pre></div>
+    </div>
+
+    <!-- PYTHON -->
+    <div class="section-label"><span>Paso 5 — Lógica del servidor con Python</span></div>
+    <p class="prose"><strong>Python</strong> se usa en el <em>back-end</em>: procesa datos, se conecta a bases de datos y devuelve respuestas al navegador. Con el framework <strong>Flask</strong> puedes crear un servidor web con muy pocas líneas.</p>
+
+    <div class="code-block">
+      <div class="code-header">
+        <div class="code-dots"><span class="dot-r"></span><span class="dot-y"></span><span class="dot-g"></span></div>
+        <span class="code-lang">Python + Flask — Servidor web básico</span>
+      </div>
+      <div class="code-body"><pre><span class="k">from</span> flask <span class="k">import</span> Flask, render_template
+
+app = Flask(__name__)
+
+<span class="cm"># Ruta principal — responde a /</span>
+<span class="k">@</span>app.<span class="fn">route</span>(<span class="s">"/"</span>)
+<span class="k">def</span> <span class="fn">inicio</span>():
+    <span class="k">return</span> render_template(<span class="s">"index.html"</span>)
+
+<span class="cm"># Ruta con parámetro</span>
+<span class="k">@</span>app.<span class="fn">route</span>(<span class="s">"/saludo/&lt;nombre&gt;"</span>)
+<span class="k">def</span> <span class="fn">saludo</span>(nombre):
+    <span class="k">return</span> <span class="s">f"&lt;h1&gt;¡Hola, {nombre}!&lt;/h1&gt;"</span>
+
+<span class="k">if</span> __name__ == <span class="s">"__main__"</span>:
+    app.<span class="fn">run</span>(debug=<span class="k">True</span>)</pre></div>
+    </div>
+
+    <!-- SQL -->
+    <div class="section-label"><span>Paso 6 — Guardar datos con SQL</span></div>
+    <p class="prose"><strong>SQL</strong> (Structured Query Language) permite crear tablas y guardar información en bases de datos. Se combina con Python para que tu página web pueda registrar usuarios, guardar formularios y consultar información.</p>
+
+    <div class="code-block">
+      <div class="code-header">
+        <div class="code-dots"><span class="dot-r"></span><span class="dot-y"></span><span class="dot-g"></span></div>
+        <span class="code-lang">SQL — Base de datos básica</span>
+      </div>
+      <div class="code-body"><pre><span class="cm">-- Crear una tabla de usuarios</span>
+<span class="k">CREATE TABLE</span> usuarios (
+  id       <span class="k">INTEGER PRIMARY KEY</span> <span class="k">AUTOINCREMENT</span>,
+  nombre   <span class="k">TEXT NOT NULL</span>,
+  email    <span class="k">TEXT UNIQUE NOT NULL</span>,
+  fecha    <span class="k">DATE DEFAULT</span> <span class="fn">CURRENT_DATE</span>
+);
+
+<span class="cm">-- Insertar un usuario</span>
+<span class="k">INSERT INTO</span> usuarios (nombre, email)
+<span class="k">VALUES</span> (<span class="s">'Leonardo'</span>, <span class="s">'leo@correo.com'</span>);
+
+<span class="cm">-- Consultar todos los usuarios</span>
+<span class="k">SELECT</span> * <span class="k">FROM</span> usuarios <span class="k">ORDER BY</span> fecha <span class="k">DESC</span>;</pre></div>
+    </div>
+
+    <!-- CÓMO SE CONECTA TODO -->
+    <div class="section-label"><span>¿Cómo se conectan todos los lenguajes?</span></div>
+    <div class="datos-grid">
+      <div class="dato-card">
+        <div class="dato-card-icon">🧱</div>
+        <div class="dato-card-title" style="color:#f97316">HTML5</div>
+        <div class="dato-card-val">Estructura el contenido. Es el esqueleto visible de la página.</div>
+      </div>
+      <div class="dato-card">
+        <div class="dato-card-icon">🎨</div>
+        <div class="dato-card-title" style="color:#3b82f6">CSS3</div>
+        <div class="dato-card-val">Define colores, fuentes, espaciados y el diseño visual.</div>
+      </div>
+      <div class="dato-card">
+        <div class="dato-card-icon">⚡</div>
+        <div class="dato-card-title" style="color:#eab308">JavaScript</div>
+        <div class="dato-card-val">Agrega interactividad: clicks, animaciones, validaciones.</div>
+      </div>
+      <div class="dato-card">
+        <div class="dato-card-icon">🐍</div>
+        <div class="dato-card-title" style="color:#22c55e">Python</div>
+        <div class="dato-card-val">Procesa la lógica del servidor y gestiona los datos.</div>
+      </div>
+      <div class="dato-card">
+        <div class="dato-card-icon">🗄️</div>
+        <div class="dato-card-title" style="color:#a78bfa">SQL</div>
+        <div class="dato-card-val">Guarda y consulta información en bases de datos.</div>
+      </div>
+      <div class="dato-card">
+        <div class="dato-card-icon">🌐</div>
+        <div class="dato-card-title">Resultado</div>
+        <div class="dato-card-val">Juntos forman una <strong>aplicación web completa</strong> y funcional.</div>
+      </div>
+    </div>
+
+    <!-- PASOS PARA EMPEZAR -->
+    <div class="section-label"><span>¿Por dónde empezar? — Guía rápida</span></div>
+    <div class="steps">
+      <div class="step">
+        <div class="step-num">1</div>
+        <div class="step-body">
+          <p class="step-title">Instala VS Code</p>
+          <p class="step-desc">Descarga <strong>Visual Studio Code</strong> (code.visualstudio.com). Es el editor más usado para web, gratuito y con muchas extensiones útiles.</p>
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-num">2</div>
+        <div class="step-body">
+          <p class="step-title">Crea tu carpeta de proyecto</p>
+          <p class="step-desc">Crea una carpeta llamada <strong>mi-proyecto</strong> y dentro de ella un archivo <strong>index.html</strong>. Ábrela con VS Code.</p>
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-num">3</div>
+        <div class="step-body">
+          <p class="step-title">Escribe la estructura base</p>
+          <p class="step-desc">Escribe <strong>!</strong> y presiona Tab en VS Code — genera automáticamente el esqueleto HTML5 completo.</p>
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-num">4</div>
+        <div class="step-body">
+          <p class="step-title">Instala Live Server</p>
+          <p class="step-desc">Instala la extensión <strong>Live Server</strong> en VS Code. Te permite ver los cambios en el navegador en tiempo real al guardar.</p>
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-num">5</div>
+        <div class="step-body">
+          <p class="step-title">Agrega contenido y estilos</p>
+          <p class="step-desc">Escribe tu HTML, crea un archivo <strong>style.css</strong>, enlázalo con <code style="color:var(--gold)">&lt;link rel="stylesheet" href="style.css"&gt;</code> y empieza a diseñar.</p>
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-num">6</div>
+        <div class="step-body">
+          <p class="step-title">¡Practica y experimenta!</p>
+          <p class="step-desc">La mejor forma de aprender HTML es construyendo. Copia los ejemplos de esta tarea, modifícalos y observa qué cambia en el navegador.</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="tag-row">
+      <span class="tag">HTML5</span><span class="tag">CSS3</span><span class="tag">JavaScript</span>
+      <span class="tag">Python</span><span class="tag">SQL</span><span class="tag">Desarrollo Web</span>
+      <span class="tag">VS Code</span><span class="tag">Cultura Digital</span>
+    </div>
+
+    <a class="back-btn-bottom" href="portafolio-digital.html">
+      <svg viewBox="0 0 24 24"><polyline points="15 18 9 12 15 6"/></svg>
+      Regresar al portafolio
+    </a>
+
+  </article>
+</body>
+</html>
